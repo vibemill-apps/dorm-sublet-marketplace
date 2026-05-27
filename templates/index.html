@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DormBnB – Sublet Your Dorm</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; background: #f7f7f7; color: #222; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { background: white; border-bottom: 1px solid #ddd; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        header h1 { font-size: 1.6rem; color: #ff385c; }
+        header h1 span { color: #222; font-weight: 300; }
+        nav a { margin-left: 16px; text-decoration: none; color: #222; font-weight: 500; }
+        nav a:hover { color: #ff385c; }
+        .flash { background: #fff3cd; border: 1px solid #ffeeba; padding: 12px 20px; margin-bottom: 12px; border-radius: 8px; }
+        .flash.success { background: #d4edda; border-color: #c3e6cb; }
+        .filters { background: white; padding: 16px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .filters form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; width: 100%; }
+        .filters input, .filters select { padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; }
+        .filters button { padding: 10px 20px; background: #ff385c; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .filters button:hover { background: #e0314f; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.15s; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .card-img { width: 100%; height: 180px; object-fit: cover; background: #e0e0e0; display: flex; align-items: center; justify-content: center; color: #888; font-size: 0.9rem; }
+        .card-body { padding: 16px; }
+        .card-body h3 { font-size: 1.1rem; margin-bottom: 6px; }
+        .card-body .price { font-weight: 700; color: #ff385c; font-size: 1.2rem; }
+        .card-body .meta { color: #666; font-size: 0.9rem; margin: 4px 0; }
+        .card-body .badge { display: inline-block; background: #f0f0f0; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; margin-right: 4px; }
+        .card-body .status { font-weight: 600; text-transform: uppercase; font-size: 0.75rem; color: #28a745; }
+        .card-body .status.sold { color: #dc3545; }
+        .detail-header { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 20px; }
+        .detail-img { width: 100%; max-width: 500px; height: 300px; object-fit: cover; border-radius: 12px; background: #ddd; }
+        .detail-info { flex: 1; min-width: 250px; }
+        .detail-info h2 { font-size: 1.8rem; margin-bottom: 8px; }
+        .detail-info .price-large { font-size: 2rem; font-weight: 700; color: #ff385c; }
+        .detail-info .meta-row { margin: 12px 0; }
+        .btn { display: inline-block; padding: 12px 24px; background: #ff385c; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; }
+        .btn:hover { background: #e0314f; }
+        .btn-outline { background: transparent; border: 2px solid #ff385c; color: #ff385c; }
+        .btn-outline:hover { background: #fff5f7; }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #5a6268; }
+        .amenities-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .amenity-tag { background: #f0f0f0; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; }
+        .parody-banner { background: linear-gradient(135deg, #ff385c, #ff7a5c); color: white; padding: 20px; border-radius: 12px; margin-bottom: 24px; text-align: center; }
+        .parody-banner h2 { font-size: 1.3rem; margin-bottom: 6px; }
+        .parody-banner p { opacity: 0.9; font-size: 0.95rem; }
+        footer { text-align: center; padding: 40px 0; color: #888; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Dorm<span>BnB</span></h1>
+        <nav>
+            {% if session.username %}
+                <span>Hi, {{ session.username }}</span>
+                <a href="{{ url_for('post') }}">Post a Sublet</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Parody UI Banner -->
+        <div class="parody-banner">
+            <h2>🏠 DormBnB – Like Airbnb, But for Your RA's Nightmare</h2>
+            <p>Find a sublet with lofted beds, mini-fridges, and detailed RA strictness &amp; noise complaint history. Because you deserve to know if your neighbor parties until 3am.</p>
+        </div>
+
+        <div class="filters">
+            <form method="GET" action="{{ url_for('index') }}">
+                <input type="text" name="q" placeholder="Search listings..." value="{{ search_query }}">
+                <select name="school">
+                    <option value="">All Schools</option>
+                    {% for school in schools %}
+                        <option value="{{ school }}" {% if selected_school == school %}selected{% endif %}>{{ school }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Filter</button>
+            </form>
+        </div>
+
+        <div class="grid">
+            {% for listing in listings %}
+            <a href="{{ url_for('detail', item_id=listing.id) }}" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <div class="card-img" style="background: #e0e0e0; display: flex; align-items: center; justify-content: center;">
+                        {% if listing.photo %}
+                            <img src="{{ listing.photo }}" alt="{{ listing.title }}" style="width:100%;height:100%;object-fit:cover;">
+                        {% else %}
+                            <span>📷 No Photo</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h3>{{ listing.title }}</h3>
+                        <div class="price">{{ listing.price }} {{ listing.currency }}</div>
+                        <div class="meta">{{ listing.school }} · {{ listing.proximity_campus }} from campus</div>
+                        <div class="meta" style="margin-top: 8px;">
+                            <span class="badge">RA: {{ listing.ra_strictness }}</span>
+                            <span class="badge">🔊 {{ listing.noise_complaints }} complaints</span>
+                        </div>
+                        <div style="margin-top: 8px;">
+                            <span class="status {% if listing.status == 'sold' %}sold{% endif %}">{{ listing.status }}</span>
+                            · <span>{{ listing.interests }} interested</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% else %}
+                <p style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #888;">No listings found. <a href="{{ url_for('post') }}">Post one!</a></p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer>
+        <p>DormBnB – Parody project. No real payments. All listings fictional.</p>
+    </footer>
+</body>
+</html>
